@@ -5,6 +5,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.surfdailyquiz.data.local.database.QuizWithAnswers
 import com.example.surfdailyquiz.data.local.database.entity.QuizResultEntity
 import com.example.surfdailyquiz.data.local.database.entity.QuizTaskResultEntity
 import com.example.surfdailyquiz.data.local.entities.QuizSharedManager
@@ -22,7 +23,11 @@ class QuizViewModel @Inject constructor(
     var questions: List<Question> by mutableStateOf(emptyList())
         private set
 
-    var selectedAnswer: MutableList<Pair<Question, String>> = mutableListOf()
+    var cashedAnswers: MutableList<QuizTaskResultEntity> = mutableListOf()
+        private set
+
+    var lastQuiz: QuizWithAnswers? by mutableStateOf(null)
+        private set
 
     init {
         viewModelScope.launch {
@@ -31,40 +36,45 @@ class QuizViewModel @Inject constructor(
             }
         }
         sharedManager.refreshFlowPrefs()
+        fetchLastQuiz()
     }
 
     fun saveAnswer(question: Question, selected: String) {
-        selectedAnswer.removeAll { it.first == question }
-        selectedAnswer.add(Pair(question, selected))
+        cashedAnswers.removeAll { it.question == question.question }
+        cashedAnswers.add(
+            QuizTaskResultEntity(
+                quizResultId = 0,
+                question = question.question,
+                correctedAnswer = question.correctAnswer,
+                selectedAnswer = selected,
+                incorrectAnswers = question.incorrectAnswers,
+                isCorrect = question.correctAnswer == selected
+            )
+        )
     }
 
-    fun saveQuizResult(
+    fun saveResultDb(
         category: String,
         difficulty: String,
     ) {
         viewModelScope.launch {
-            val correctCount = selectedAnswer.count { it.first.correctAnswer == it.second }
+            val correctCount = cashedAnswers.count { it.correctedAnswer == it.selectedAnswer }
 
             val quizEntity = QuizResultEntity(
-                data = System.currentTimeMillis().toString() ,
-                time = System.currentTimeMillis() ,
-                countCorrect = correctCount ,
-                category = category ,
+                data = System.currentTimeMillis().toString(),
+                time = System.currentTimeMillis(),
+                countCorrect = correctCount,
+                category = category,
                 difficulty = difficulty
             )
 
-            val answer = selectedAnswer.map {
-                QuizTaskResultEntity(
-                    quizResultId = 0,
-                    question = it.first.question,
-                    correctedAnswer = it.first.correctAnswer,
-                    selectedAnswer = it.second,
-                    incorrectAnswers = it.first.incorrectAnswers,
-                    isCorrect = it.first.correctAnswer == it.second
-                )
-            }
+            repositoryDb.insertQuizWithAnswers(quizEntity, cashedAnswers)
+        }
+    }
 
-            repositoryDb.insertQuizWithAnswers(quizEntity, answer)
+    fun fetchLastQuiz() {
+        viewModelScope.launch {
+            lastQuiz = repositoryDb.getLastQuizWithAnswers()
         }
     }
 }

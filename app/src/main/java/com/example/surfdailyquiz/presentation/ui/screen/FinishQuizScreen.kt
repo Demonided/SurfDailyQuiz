@@ -1,11 +1,7 @@
 package com.example.surfdailyquiz.presentation.ui.screen
 
-import android.R
-import android.util.Log
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -20,6 +16,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.navigation.compose.hiltViewModel
+import com.example.surfdailyquiz.data.remote.model.toMapListQuizResult
 import com.example.surfdailyquiz.domain.models.QuizResult
 import com.example.surfdailyquiz.presentation.ui.component.QuizQuestionResultBlock
 import com.example.surfdailyquiz.presentation.ui.component.ResultStep
@@ -29,62 +26,66 @@ import com.example.surfdailyquiz.presentation.viewmodel.FinishQuizViewModel
 
 @Composable
 fun FinishQuizScreenContainer(
-    viewModel: FinishQuizViewModel = hiltViewModel() ,
-    onClick: () -> Unit ,
-    modifier: Modifier = Modifier ,
+    quizId: Int?,
+    onClick: () -> Unit,
+    showOfQuestion: Boolean,
+    modifier: Modifier = Modifier,
+    viewModel: FinishQuizViewModel = hiltViewModel(),
 ) {
     val quizResult by viewModel.quizResult
-    val quizDataTime by viewModel.quizDataTime
 
     LaunchedEffect(Unit) {
-        viewModel.loadLastQuizResult()
+        viewModel.loadQuizResult(quizId)
     }
 
-    FinishQuizScreenContent(listQuestions = quizResult , onClick = onClick)
+    FinishQuizScreenContent(
+        listQuestions = quizResult?.answers?.toMapListQuizResult() ?: emptyList(),
+        onClick = onClick,
+        showOfQuestion = showOfQuestion,
+        modifier = modifier,
+    )
 }
 
 @Composable
 private fun FinishQuizScreenContent(
-    listQuestions: List<QuizResult> ,
-    onClick: () -> Unit ,
-    modifier: Modifier = Modifier
+    listQuestions: List<QuizResult>,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    showOfQuestion: Boolean,
 ) {
-    Log.d("MyLog" , "Список ответов из БД:\n" + listQuestions.joinToString("\n") {
-        "Вопрос: ${it.question}, Выбран: ${it.selectedAnswer}, Правильный: ${it.correctAnswer}, Корректно: ${it.isCorrect}"
-    })
-
     Column(
-        horizontalAlignment = Alignment.CenterHorizontally ,
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
     ) {
         Text(
-            text = "Результаты" ,
+            text = "Результаты",
             style = SurfDailyQuizTheme.typography.interBlack.copy(
-                fontSize = 32.sp ,
+                fontSize = 32.sp,
                 color = SurfDailyQuizTheme.colors.white
-            ) ,
-            modifier = Modifier.padding(top = 32.dp , bottom = 14.dp)
+            ),
+            modifier = Modifier.padding(top = 32.dp, bottom = 14.dp)
         )
 
         ResultStep(
-            questions = listQuestions ,
-            modifier = Modifier ,
+            questions = listQuestions,
+            onClick = onClick,
+            modifier = Modifier,
         )
 
-        if (listQuestions.isNotEmpty()) {
-            listQuestions.forEachIndexed { index , question ->
+        if (listQuestions.isNotEmpty() && showOfQuestion) {
+            listQuestions.forEachIndexed { index, question ->
                 QuizQuestionResultBlock(
-                    questions = question ,
-                    currentIndex = index ,
-                    size = listQuestions.size ,
+                    questions = question,
+                    currentIndex = index,
+                    size = listQuestions.size,
                     modifier = Modifier
                 )
             }
 
             ButtonClick(
-                text = "Начать заново" ,
+                text = "Начать заново",
                 containerColor = SurfDailyQuizTheme.colors.white,
                 contentColor = SurfDailyQuizTheme.colors.blue,
                 onClick = onClick,
@@ -101,66 +102,67 @@ private fun FinishQuizScreenPreview() {
         val listQuizResult = listOf(
             QuizResult(
                 question = "The buried remains of which English explorer " +
-                        "of Australia were found in London  in January 2019? " ,
-                selectedAnswer = "Matthew Flinders" ,
-                correctAnswer = "Matthew Flinders" ,
+                        "of Australia were found in London  in January 2019? ",
+                selectedAnswer = "Matthew Flinders",
+                correctAnswer = "Matthew Flinders",
                 incorrectAnswer = listOf(
-                    "William Bourke" ,
-                    "Abel Tasman" ,
+                    "William Bourke",
+                    "Abel Tasman",
                     "Dirk Hartog"
-                ) ,
-                isCorrect = true ,
-            ) ,
+                ),
+                isCorrect = true,
+            ),
             QuizResult(
                 question = "What airline was the owner of the plane that crashed " +
-                        "off the coast of Nova Scotia in 1998?" ,
-                selectedAnswer = "British Airways" ,
-                correctAnswer = "Swiss Air" ,
+                        "off the coast of Nova Scotia in 1998?",
+                selectedAnswer = "British Airways",
+                correctAnswer = "Swiss Air",
                 incorrectAnswer = listOf(
-                    "Air France" ,
-                    "British Airways" ,
+                    "Air France",
+                    "British Airways",
                     "TWA"
-                ) ,
-                isCorrect = false ,
-            ) ,
+                ),
+                isCorrect = false,
+            ),
             QuizResult(
-                question = "How many furlongs are there in a mile?" ,
-                selectedAnswer = "Eight" ,
-                correctAnswer = "Eight" ,
+                question = "How many furlongs are there in a mile?",
+                selectedAnswer = "Eight",
+                correctAnswer = "Eight",
                 incorrectAnswer = listOf(
-                    "Two" ,
-                    "Four" ,
+                    "Two",
+                    "Four",
                     "Six"
-                ) ,
-                isCorrect = true ,
-            ) ,
+                ),
+                isCorrect = true,
+            ),
             QuizResult(
-                question = "What is on display in the Madame Tussaud&#039;s museum in London?" ,
-                selectedAnswer = "Wax sculptures" ,
-                correctAnswer = "Wax sculptures" ,
+                question = "What is on display in the Madame Tussaud&#039;s museum in London?",
+                selectedAnswer = "Wax sculptures",
+                correctAnswer = "Wax sculptures",
                 incorrectAnswer = listOf(
-                    "Designer clothing" ,
-                    "Unreleased film reels" ,
+                    "Designer clothing",
+                    "Unreleased film reels",
                     "Vintage cars"
-                ) ,
-                isCorrect = true ,
-            ) ,
+                ),
+                isCorrect = true,
+            ),
             QuizResult(
-                question = "Which is the second largest native language spoken in Spain by numbers of speakers?" ,
-                selectedAnswer = "Catalan" ,
-                correctAnswer = "Catalan" ,
+                question = "Which is the second largest native language spoken in Spain by numbers of speakers?",
+                selectedAnswer = "Catalan",
+                correctAnswer = "Catalan",
                 incorrectAnswer = listOf(
-                    "Portuguese" ,
-                    "Spanish" ,
+                    "Portuguese",
+                    "Spanish",
                     "French"
-                ) ,
-                isCorrect = true ,
+                ),
+                isCorrect = true,
             )
         )
 
         Surface(color = SurfDailyQuizTheme.colors.blueLight) {
             FinishQuizScreenContent(
-                listQuestions = listQuizResult ,
+                listQuestions = listQuizResult,
+                showOfQuestion = true,
                 onClick = {})
         }
     }

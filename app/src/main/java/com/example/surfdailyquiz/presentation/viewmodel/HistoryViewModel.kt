@@ -21,6 +21,7 @@ class HistoryViewModel @Inject constructor(
 
     init {
         loadAllQuizzes()
+        refreshQuizzes()
     }
 
     private fun loadAllQuizzes() {
@@ -38,6 +39,17 @@ class HistoryViewModel @Inject constructor(
         viewModelScope.launch {
             repository.deleteQuiz(quiz)
             loadAllQuizzes()
+        }
+    }
+
+    fun refreshQuizzes() {
+        viewModelScope.launch {
+            val quizzes = repository.getAllQuizzes()
+            _uiHistoryState.value = if (quizzes.isNullOrEmpty()) {
+                HistoryUiState.Empty
+            } else {
+                HistoryUiState.Success(quizzes)
+            }
         }
     }
 }

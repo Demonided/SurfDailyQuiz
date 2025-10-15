@@ -21,7 +21,7 @@ import com.example.surfdailyquiz.presentation.ui.theme.SurfDailyQuizTheme
 
 @Composable
 fun WelcomeDailyQuiz(
-    onClickStartQuiz: () -> Unit
+    onClickQuiz: () -> Unit
 ) {
     Surface(
         shape = RoundedCornerShape(40.dp)
@@ -42,7 +42,7 @@ fun WelcomeDailyQuiz(
             Spacer(Modifier.padding(20.dp))
             ButtonClick(
                 text = "Начать викторину" ,
-                onClick = onClickStartQuiz
+                onClick = onClickQuiz
             )
         }
     }
@@ -53,7 +53,7 @@ fun WelcomeDailyQuiz(
 fun WelcomeDailyQuizPreview() {
     SurfDailyQuizTheme {
         WelcomeDailyQuiz(
-            onClickStartQuiz = {}
+            onClickQuiz = {}
         )
     }
 }

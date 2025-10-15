@@ -17,6 +17,16 @@ object Quiz : SurfDailyQuizNavigationDestinations {
 object Finish : SurfDailyQuizNavigationDestinations {
     override val route: String
         get() = "finishScreen"
+
+    const val argShowQuestions = "showQuestions"
+    const val argQuizId = "quizId"
+
+    val routeWithArgs = "$route/{$argShowQuestions}?$argQuizId={${argQuizId}}"
+
+    fun createRoute(showQuestions: Boolean, quizId: Int? = null): String {
+        return if (quizId != null) "$route/$showQuestions?$argQuizId=$quizId"
+        else "$route/$showQuestions" // без quizId
+    }
 }
 
 object History : SurfDailyQuizNavigationDestinations {

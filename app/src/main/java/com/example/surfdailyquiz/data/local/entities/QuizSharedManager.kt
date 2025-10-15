@@ -41,5 +41,4 @@ class QuizSharedManager @Inject constructor(
             _questionFlow.tryEmit(question)
         }
     }
-
 }
